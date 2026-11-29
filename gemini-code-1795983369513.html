@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Phospholipid Structure — Lipids Made Simple</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #070b1f;
+      --t: #2ee6c5;
+      --a: #ffb547;
+      --p: #ff5e9c;
+      --v: #b79bff;
+      --w: #eaf0ff;
+      --m: #9aa7cf;
+      color-scheme: dark;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--w);
+      font: 17px/1.55 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    canvas#bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    h1, h2, h3 {
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      line-height: 1.08;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 5px 14px;
+      border: 1px solid var(--t);
+      color: var(--t);
+      border-radius: 99px;
+      font: 600 12px 'Inter', sans-serif;
+      letter-spacing: 0.14em;
+      margin-bottom: 16px;
+      text-transform: uppercase;
+    }
+
+    .btn {
+      background: linear-gradient(90deg, var(--t), var(--a));
+      color: #04122a;
+      border: 0;
+      padding: 11px 24px;
+      border-radius: 99px;
+      font: 700 15px 'Inter', sans-serif;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn:hover {
+      transform: scale(1.06);
+      box-shadow: 0 8px 30px #2ee6c577;
+    }
+
+    .btn.ghost {
+      background: none;
+      color: var(--w);
+      border: 1px solid #ffffff44;
+    }
+
+    .btn.ghost:hover {
+      box-shadow: 0 8px 24px #ffffff1f;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 99px;
+      font: 600 13px 'Inter', sans-serif;
+    }
+
+    @keyframes flow {
+      to { background-position: 200%; }
+    }
+
+    /* ===== PHOSPHOLIPID SECTION ===== */
+    #phospho {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: clamp(40px, 7vh, 80px) 5vw;
+    }
+
+    #phospho .in {
+      max-width: 1180px;
+      width: 100%;
+    }
+
+    #phospho h2 {
+      font-size: clamp(30px, 4.6vw, 56px);
+      margin-bottom: 8px;
+    }
+
+    #phospho h2 b {
+      background: linear-gradient(100deg, var(--t), var(--a) 55%, var(--p));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      background-size: 200%;
+      animation: flow 6s linear infinite;
+    }
+
+    #phospho .lead {
+      color: var(--m);
+      max-width: 620px;
+      margin-bottom: 24px;
+    }
+
+    .pl-grid {
+      display: grid;
+      gap: 24px;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      align-items: stretch;
+    }
+
+    @media (max-width: 860px) {
+      .pl-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .pl-card {
+      background: #ffffff0d;
+      border: 1px solid #ffffff1f;
+      border-radius: 24px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .pl-stage {
+      padding: 14px;
+      position: relative;
+    }
+
+    #pl-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .pl-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      padding: 4px 12px 8px;
+      font: 600 12px 'Inter', sans-serif;
+      color: var(--m);
+    }
+
+    .pl-legend i {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 6px;
+      background: var(--c);
+    }
+
+    .h { --c: var(--t); }
+    .g { --c: var(--v); }
+    .e { --c: var(--p); }
+    .t { --c: var(--a); }
+
+    /* Interactive SVG parts */
+    .part {
+      --c: var(--t);
+      cursor: pointer;
+      outline: none;
+      opacity: 1;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .go .part {
+      animation: pin 0.8s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+      animation-delay: calc(var(--i) * 0.22s);
+    }
+
+    @keyframes pin {
+      from {
+        opacity: 0;
+        transform: scale(0.4);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    .part .n {
+      fill: #0d1740;
+      stroke: var(--c);
+      stroke-width: 2.5;
+      transition: fill 0.3s;
+    }
+
+    .part .tx {
+      fill: var(--c);
+      font: 700 13px 'Space Grotesk', sans-serif;
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+    }
+
+    .part .ln {
+      stroke: var(--c);
+      stroke-width: 4.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+
+    .part .bx {
+      fill: #0d1740;
+      stroke: var(--c);
+      stroke-width: 2.5;
+    }
+
+    .halo {
+      fill: rgba(0, 0, 0, 0);
+      pointer-events: all;
+      stroke: var(--c);
+      stroke-width: 2;
+      stroke-dasharray: 7 6;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .part:hover .halo,
+    .part:focus-visible .halo {
+      opacity: 0.55;
+    }
+
+    .part.on .halo {
+      opacity: 1;
+      animation: dash 0.9s linear infinite;
+    }
+
+    @keyframes dash {
+      to { stroke-dashoffset: -26; }
+    }
+
+    .part.on .n,
+    .part.on .bx {
+      fill: color-mix(in srgb, var(--c) 22%, #0d1740);
+    }
+
+    .part.on > *:not(.halo) {
+      filter: drop-shadow(0 0 7px var(--c));
+    }
+
+    .mol {
+      animation: fl 5s ease-in-out infinite;
+    }
+
+    @keyframes fl {
+      50% { transform: translateY(-6px); }
+    }
+
+    .sway {
+      transform-box: fill-box;
+      transform-origin: 50% 0;
+      animation: sw 3.2s ease-in-out infinite alternate;
+    }
+
+    .sway.b {
+      animation-delay: -1.6s;
+    }
+
+    @keyframes sw {
+      from { transform: rotate(-1.6deg); }
+      to { transform: rotate(1.6deg); }
+    }
+
+    .brk {
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+    }
+
+    .bl {
+      font: 700 12px 'Inter', sans-serif;
+      letter-spacing: 0.12em;
+    }
+
+    .bs {
+      font: 500 12px 'Inter', sans-serif;
+      fill: var(--m);
+    }
+
+    .drift {
+      animation: dr 6s ease-in-out infinite alternate;
+    }
+
+    @keyframes dr {
+      to { transform: translateY(-8px); }
+    }
+
+    /* Info Panel */
+    .pl-info {
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      min-height: 420px;
+    }
+
+    .pl-info .pill {
+      align-self: flex-start;
+      background: color-mix(in srgb, var(--c) 18%, transparent);
+      color: var(--c);
+    }
+
+    .pl-info h3 {
+      font-size: clamp(26px, 3.2vw, 38px);
+      margin: 14px 0 6px;
+      color: var(--c);
+    }
+
+    .pl-info .fm {
+      font: 600 14px 'Inter', sans-serif;
+      color: var(--m);
+      margin-bottom: 12px;
+    }
+
+    .pl-info p {
+      color: #c9d3f5;
+      font-size: 16px;
+    }
+
+    .pl-info ul {
+      list-style: none;
+      padding: 0;
+      margin: 16px 0 0;
+      display: grid;
+      gap: 10px;
+    }
+
+    .pl-info li {
+      padding: 10px 14px 10px 40px;
+      border-radius: 14px;
+      background: #ffffff0c;
+      position: relative;
+      font-size: 15px;
+      color: #dbe3ff;
+    }
+
+    .pl-info li::before {
+      content: "✦";
+      position: absolute;
+      left: 14px;
+      color: var(--c);
+    }
+
+    .swap > * {
+      animation: sw-in 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    .swap > *:nth-child(2) { animation-delay: 0.05s; }
+    .swap > *:nth-child(3) { animation-delay: 0.1s; }
+    .swap > *:nth-child(4) { animation-delay: 0.16s; }
+    .swap > *:nth-child(5) { animation-delay: 0.22s; }
+    .swap li:nth-child(1) { animation: sw-in 0.55s 0.25s both; }
+    .swap li:nth-child(2) { animation: sw-in 0.55s 0.35s both; }
+    .swap li:nth-child(3) { animation: sw-in 0.55s 0.45s both; }
+
+    @keyframes sw-in {
+      from {
+        opacity: 0;
+        transform: translateX(24px);
+        filter: blur(4px);
+      }
+    }
+
+    .pl-ctl {
+      margin-top: auto;
+      padding-top: 20px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .pl-ctl span {
+      color: var(--m);
+      font: 600 13px 'Inter', sans-serif;
+      margin-left: auto;
+    }
+
+    .pl-hint {
+      position: absolute;
+      left: 50%;
+      bottom: 44px;
+      transform: translateX(-50%);
+      font: 600 12px 'Inter', sans-serif;
+      color: var(--a);
+      background: #070b1fcc;
+      border: 1px solid #ffb54755;
+      padding: 6px 14px;
+      border-radius: 99px;
+      pointer-events: none;
+      animation: bob 1.8s ease-in-out infinite;
+      transition: opacity 0.4s;
+    }
+
+    @keyframes bob {
+      50% { transform: translate(-50%, -6px); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bg"></canvas>
+
+  <section id="phospho">
+    <div class="in">
+      <span class
