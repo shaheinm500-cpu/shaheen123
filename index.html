@@ -1,132 +1,758 @@
+
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lipids Made Simple</title>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#070b1f;--t:#2ee6c5;--a:#ffb547;--p:#ff5e9c;--w:#eaf0ff;--m:#9aa7cf;color-scheme:dark}
-*{box-sizing:border-box;margin:0}html{scroll-snap-type:y mandatory;scroll-behavior:smooth}
-body{background:var(--bg);color:var(--w);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:hidden}
-canvas#bg{position:fixed;inset:0;z-index:-1}
-section{min-height:100vh;scroll-snap-align:start;display:grid;place-items:center;padding:clamp(70px,9vh,100px) 6vw 50px;position:relative}
-.in{max-width:1100px;width:100%}
-h1,h2,h3{font-family:'Space Grotesk',sans-serif;line-height:1.05}
-h1{font-size:clamp(44px,8vw,104px);background:linear-gradient(100deg,var(--t),var(--a) 55%,var(--p));-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200%;animation:flow 6s linear infinite}
-h2{font-size:clamp(30px,4.6vw,56px);margin-bottom:10px}h2 b{color:var(--t)}
-@keyframes flow{to{background-position:200%}}
-.tag{display:inline-block;padding:5px 14px;border:1px solid var(--t);color:var(--t);border-radius:99px;font:600 12px Inter;letter-spacing:.14em;margin-bottom:18px}
-.lead{color:var(--m);max-width:640px;margin:10px 0 28px}
-.grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
-.card{background:#ffffff0d;border:1px solid #ffffff1f;border-radius:22px;padding:26px;backdrop-filter:blur(14px);transition:transform .3s,border-color .3s,box-shadow .3s}
-.card:hover{transform:translateY(-8px) rotate(-.6deg);border-color:var(--t);box-shadow:0 20px 50px #2ee6c533}
-.card h3{font-size:26px;margin:8px 0}.card small{color:var(--a);font-weight:600}.card p{color:var(--m);font-size:15px}
-.ico{font-size:38px;display:block;animation:bob 3s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(-8px)}}
-.rv{opacity:0;transform:translateY(40px) scale(.97);transition:opacity .8s,transform .8s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--i,0)*.12s)}
-.show .rv{opacity:1;transform:none}
-.hero{text-align:center}.hero .lead{margin-inline:auto}
-.hero img{width:min(180px,40vw);border-radius:28px;margin-top:10px;animation:bob 4s ease-in-out infinite;box-shadow:0 0 70px #2ee6c555}
-.cue{position:absolute;bottom:22px;left:50%;color:var(--m);font-size:13px;animation:bob 1.6s infinite}
-.btn{background:linear-gradient(90deg,var(--t),var(--a));color:#04122a;border:0;padding:12px 26px;border-radius:99px;font:700 15px Inter;cursor:pointer;transition:transform .2s,box-shadow .2s}
-.btn:hover{transform:scale(1.06);box-shadow:0 8px 30px #2ee6c577}
-.two{display:grid;gap:34px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:center}
-#jar{height:300px;border-radius:24px;border:2px solid #ffffff33;position:relative;overflow:hidden;background:linear-gradient(#0b2d63aa 38%,#1c6cd1aa)}
-#jar::before{content:"OIL";position:absolute;inset:0 0 62%;background:#ffb547cc;display:grid;place-items:center;font:700 14px Inter;color:#4a2f00;transition:opacity .6s;letter-spacing:.2em}
-#jar.mix::before{opacity:0}
-#jar i{position:absolute;width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff9,var(--a));left:var(--x);top:var(--y);transition:all 1.2s cubic-bezier(.3,1.4,.5,1);opacity:0}
-#jar.mix i{opacity:1;animation:drift 2.4s ease-in-out infinite alternate}
-@keyframes drift{to{translate:18px -22px}}
-.tabs{display:flex;gap:10px;margin-bottom:18px}.tab{padding:9px 20px;border-radius:99px;border:1px solid #ffffff33;background:none;color:var(--w);cursor:pointer;font:600 14px Inter;transition:.3s}
-.tab.on{background:var(--t);color:#04122a;border-color:var(--t)}
-.pane{display:none;animation:pop .6s}.pane.on{display:block}@keyframes pop{from{opacity:0;transform:scale(.94)}}
-.pane img,.img{width:100%;border-radius:20px;background:#fff;padding:10px}
-.pill{display:inline-block;padding:4px 12px;border-radius:99px;font:600 13px Inter;margin:3px 4px 3px 0}
-.pill.h{background:#2ee6c522;color:var(--t)}.pill.o{background:#ffb54722;color:var(--a)}
-#bil{width:100%;height:260px;background:#0a1230;border-radius:22px;border:1px solid #ffffff22}
-#bil .l{animation:wob 2.6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
-@keyframes wob{to{transform:translateY(5px) rotate(4deg)}}
-.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.chip{padding:10px 18px;border-radius:14px;background:#ffffff12;border:1px solid #ffffff22;transition:.3s}.chip:hover{background:var(--p);transform:scale(1.08)}
-.q{margin-bottom:16px}.q h3{font-size:20px;margin-bottom:10px}
-.op{display:inline-block;margin:4px 8px 4px 0;padding:9px 18px;border-radius:12px;border:1px solid #ffffff33;background:#ffffff0a;color:var(--w);cursor:pointer;font:15px Inter;transition:.25s}
-.op:hover{border-color:var(--t)}.op.ok{background:#2ee6c5;color:#04122a;animation:pop .5s}.op.no{background:var(--p);animation:shake .4s}
-@keyframes shake{25%{translate:-6px}75%{translate:6px}}
-nav{position:fixed;right:18px;top:50%;translate:0 -50%;display:grid;gap:12px;z-index:5}
-nav a{width:11px;height:11px;border-radius:50%;background:#ffffff44;transition:.3s}nav a.on{background:var(--t);transform:scale(1.7);box-shadow:0 0 14px var(--t)}
-#bar{position:fixed;top:0;left:0;height:4px;background:linear-gradient(90deg,var(--t),var(--p));width:0;z-index:9}
-@media(max-width:700px){nav{display:none}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
-</style></head><body>
-<canvas id="bg"></canvas><div id="bar"></div><nav id="nav"></nav>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Phospholipid Structure — Lipids Made Simple</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #070b1f;
+      --t: #2ee6c5;
+      --a: #ffb547;
+      --p: #ff5e9c;
+      --v: #b79bff;
+      --w: #eaf0ff;
+      --m: #9aa7cf;
+      color-scheme: dark;
+    }
 
-<section id="s1" class="hero show"><div class="in">
-<span class="tag rv">BIOLOGY ESSENTIALS</span>
-<h1 class="rv" style="--i:1">Lipids<br>Made Simple</h1>
-<p class="lead rv" style="--i:2">How do molecular shapes help lipids store energy and build protective cell membranes?</p>
-<img class="rv" style="--i:3" src="assets/image1.webp" alt="Lipid molecule model"></div>
-<div class="cue">scroll ↓</div></section>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+    }
 
-<section id="s2"><div class="in">
-<span class="tag rv">CLASSIFICATION</span><h2 class="rv">Three <b>families</b> of lipids</h2>
-<div class="grid" style="margin-top:26px">
-<div class="card rv" style="--i:1"><span class="ico">🧈</span><h3>Simple</h3><small>Fats &amp; waxes</small><p>Fatty acids joined to glycerol or long alcohols. Body fat, beeswax, plant cuticle.</p></div>
-<div class="card rv" style="--i:2"><span class="ico">🧬</span><h3>Compound</h3><small>Phospho- &amp; glycolipids</small><p>Fatty acids plus phosphate, sugar or protein groups. Membranes and myelin sheaths.</p></div>
-<div class="card rv" style="--i:3"><span class="ico">💎</span><h3>Derived</h3><small>Steroids &amp; free acids</small><p>Made from other lipids, with fused rings. Cholesterol, vitamin D, prostaglandins.</p></div></div></div></section>
+    body {
+      background: var(--bg);
+      color: var(--w);
+      font: 17px/1.55 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
 
-<section id="s3"><div class="in two">
-<div><span class="tag rv">CORE BEHAVIOR</span><h2 class="rv">Why oil and water <b>don't mix</b></h2>
-<p class="lead rv" style="--i:1">Water is polar and forms hydrogen bonds with itself. Lipids are mostly non-polar hydrocarbon, so they cluster together and float as a separate layer.</p>
-<div class="rv" style="--i:2"><span class="pill h">Hydrophilic = water-loving</span><span class="pill o">Hydrophobic = water-avoiding</span></div><br>
-<button class="btn rv" style="--i:3" id="shake">Shake the jar!</button></div>
-<div id="jar" class="rv" style="--i:2"></div></div></section>
+    canvas#bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+    }
 
-<section id="s4"><div class="in two">
-<div><span class="tag rv">ANATOMY</span><h2 class="rv">A <b>head</b> and a <b>tail</b></h2>
-<p class="lead rv" style="--i:1">A fatty acid has a polar carboxyl head (–COOH) and a 12–24 carbon hydrocarbon tail. Double bonds change the tail's shape.</p>
-<div class="tabs rv" style="--i:2"><button class="tab on" data-p="a">Saturated</button><button class="tab" data-p="b">Unsaturated (cis)</button></div>
-<div class="pane on" id="a"><span class="pill o">Straight chain</span><span class="pill h">Packs tightly → solid (butter, lard)</span></div>
-<div class="pane" id="b"><span class="pill o">30° kink</span><span class="pill h">Can't pack → liquid (olive oil)</span></div></div>
-<div class="rv" style="--i:2"><div class="pane on" id="ia"><img src="assets/image7.webp" alt="Saturated"></div><div class="pane" id="ib"><img src="assets/image8.webp" alt="Unsaturated"></div></div></div></section>
+    h1, h2, h3 {
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      line-height: 1.08;
+    }
 
-<section id="s5"><div class="in two">
-<div><span class="tag rv">PHOSPHOLIPIDS</span><h2 class="rv">Self-assembling <b>membranes</b></h2>
-<p class="lead rv" style="--i:1">Phospholipids are amphipathic: a water-loving phosphate head and two oily tails. In water they form a double layer, the bilayer, with tails hidden inside. It is the basic frame of every cell membrane.</p>
-<div class="chips rv" style="--i:2"><span class="chip">Barrier</span><span class="chip">Controls exchange</span><span class="chip">Flexible</span><span class="chip">Cell integrity</span></div></div>
-<svg id="bil" class="rv" style="--i:2" viewBox="0 0 520 260"></svg></div></section>
+    .tag {
+      display: inline-block;
+      padding: 5px 14px;
+      border: 1px solid var(--t);
+      color: var(--t);
+      border-radius: 99px;
+      font: 600 12px 'Inter', sans-serif;
+      letter-spacing: 0.14em;
+      margin-bottom: 16px;
+      text-transform: uppercase;
+    }
 
-<section id="s6"><div class="in two">
-<div><span class="tag rv">STEROID ARCHITECTURE</span><h2 class="rv"><b>Cholesterol</b>: four linked rings</h2>
-<p class="lead rv" style="--i:1">A rigid steroid skeleton with no glycerol. It steadies membrane fluidity and is the raw material for hormones and vitamin D. It is made mostly in the liver.</p>
-<div class="chips rv" style="--i:2"><span class="chip">HDL · beneficial</span><span class="chip">LDL · harmful</span><span class="chip">Estrogen</span><span class="chip">Testosterone</span><span class="chip">Cortisol</span><span class="chip">Vitamin D</span></div></div>
-<img class="img rv" style="--i:2" src="assets/image13.webp" alt="Cholesterol model"></div></section>
+    .btn {
+      background: linear-gradient(90deg, var(--t), var(--a));
+      color: #04122a;
+      border: 0;
+      padding: 11px 24px;
+      border-radius: 99px;
+      font: 700 15px 'Inter', sans-serif;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
 
-<section id="s7"><div class="in">
-<span class="tag rv">CHECK YOURSELF</span><h2 class="rv">Solve correctly &amp; <b>take a treat</b> 🍬</h2>
-<div class="rv" style="--i:1;margin-top:22px" id="quiz"></div></div></section>
+    .btn:hover {
+      transform: scale(1.06);
+      box-shadow: 0 8px 30px #2ee6c577;
+    }
 
-<script>
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const secs=$$('section');
-secs.forEach((s,i)=>{const a=document.createElement('a');a.href='#'+s.id;nav.append(a)});
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('show');$$('nav a').forEach((a,i)=>a.classList.toggle('on',secs[i]===e.target))}}),{threshold:.35});
-secs.forEach(s=>io.observe(s));
-addEventListener('scroll',()=>bar.style.width=scrollY/(document.body.scrollHeight-innerHeight)*100+'%');
-// oil jar
-for(let i=0;i<14;i++){const d=document.createElement('i');d.style.cssText=`--s:${14+Math.random()*26}px;--x:${Math.random()*88}%;--y:${30+Math.random()*60}%;animation-delay:${-Math.random()*2}s`;jar.append(d)}
-shake.onclick=()=>{jar.classList.add('mix');shake.textContent='Watch them separate…';setTimeout(()=>{jar.classList.remove('mix');shake.textContent='Shake the jar!'},3600)};
-// tabs
-$$('.tab').forEach(t=>t.onclick=()=>{$$('.tab').forEach(x=>x.classList.toggle('on',x===t));['a','b'].forEach(k=>{$('#'+k).classList.toggle('on',k===t.dataset.p);$('#i'+k).classList.toggle('on',k===t.dataset.p)})});
-// bilayer
-let sv='';for(let r=0;r<2;r++)for(let i=0;i<13;i++){const x=28+i*38,hy=r?190:70,d=r?-1:1,dl=(Math.random()*-2).toFixed(2);
-sv+=`<g class="l" style="animation-delay:${dl}s"><circle cx="${x}" cy="${hy}" r="13" fill="#2ee6c5"/><path d="M${x-5} ${hy+d*12}v${d*52}M${x+5} ${hy+d*12}v${d*52}" stroke="#ffb547" stroke-width="4" stroke-linecap="round"/></g>`}
-bil.innerHTML=sv+'<text x="260" y="136" fill="#9aa7cf" font-size="12" text-anchor="middle">hydrophobic core</text>';
-// quiz
-const Q=[["Where is most of the body's cholesterol made?",["Kidneys","Liver","Pancreas"],1],["Which type returns excess cholesterol to the liver?",["LDL","HDL","Both"],1],["Which hormone prepares the uterus for pregnancy?",["Estrogen","Testosterone","Progesterone"],2]];
-let sc=0;Q.forEach(([q,o,c])=>{const d=document.createElement('div');d.className='q';d.innerHTML=`<h3>${q}</h3>`;
-o.forEach((t,i)=>{const b=document.createElement('button');b.className='op';b.textContent=t;b.onclick=()=>{if(d.done)return;if(i===c){d.done=1;b.classList.add('ok');sc++;if(sc===Q.length)party()}else b.classList.add('no')};d.append(b)});quiz.append(d)});
-function party(){for(let i=0;i<60;i++){const e=document.createElement('span');e.textContent=['🍬','✨','🎉'][i%3];e.style.cssText=`position:fixed;left:${Math.random()*100}vw;top:-30px;font-size:${18+Math.random()*22}px;z-index:20;transition:transform ${2+Math.random()*2}s ease-in,opacity 3s;pointer-events:none`;document.body.append(e);requestAnimationFrame(()=>{e.style.transform=`translateY(110vh) rotate(${Math.random()*540}deg)`;e.style.opacity=.2});setTimeout(()=>e.remove(),4500)}}
-// molecule background
-const c=$('#bg'),x=c.getContext('2d');let W,H,P=[];
-function rs(){W=c.width=innerWidth;H=c.height=innerHeight}rs();addEventListener('resize',rs);
-for(let i=0;i<46;i++)P.push({x:Math.random()*2e3,y:Math.random()*1200,r:3+Math.random()*9,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,h:[168,38,336][i%3]});
-(function f(){x.clearRect(0,0,W,H);P.forEach(p=>{p.x=(p.x+p.vx+W)%W;p.y=(p.y+p.vy+H)%H;const g=x.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*3);g.addColorStop(0,`hsla(${p.h},90%,65%,.55)`);g.addColorStop(1,'transparent');x.fillStyle=g;x.beginPath();x.arc(p.x,p.y,p.r*3,0,7);x.fill()});
-x.strokeStyle='#ffffff10';P.forEach((a,i)=>P.slice(i+1).forEach(b=>{const d=Math.hypot(a.x-b.x,a.y-b.y);if(d<130){x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke()}}));requestAnimationFrame(f)})();
-</script></body></html>
+    .btn.ghost {
+      background: none;
+      color: var(--w);
+      border: 1px solid #ffffff44;
+    }
+
+    .btn.ghost:hover {
+      box-shadow: 0 8px 24px #ffffff1f;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 99px;
+      font: 600 13px 'Inter', sans-serif;
+    }
+
+    @keyframes flow {
+      to { background-position: 200%; }
+    }
+
+    /* ===== PHOSPHOLIPID SECTION ===== */
+    #phospho {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: clamp(40px, 7vh, 80px) 5vw;
+    }
+
+    #phospho .in {
+      max-width: 1180px;
+      width: 100%;
+    }
+
+    #phospho h2 {
+      font-size: clamp(30px, 4.6vw, 56px);
+      margin-bottom: 8px;
+    }
+
+    #phospho h2 b {
+      background: linear-gradient(100deg, var(--t), var(--a) 55%, var(--p));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      background-size: 200%;
+      animation: flow 6s linear infinite;
+    }
+
+    #phospho .lead {
+      color: var(--m);
+      max-width: 620px;
+      margin-bottom: 24px;
+    }
+
+    .pl-grid {
+      display: grid;
+      gap: 24px;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      align-items: stretch;
+    }
+
+    @media (max-width: 860px) {
+      .pl-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .pl-card {
+      background: #ffffff0d;
+      border: 1px solid #ffffff1f;
+      border-radius: 24px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .pl-stage {
+      padding: 14px;
+      position: relative;
+    }
+
+    #pl-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .pl-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      padding: 4px 12px 8px;
+      font: 600 12px 'Inter', sans-serif;
+      color: var(--m);
+    }
+
+    .pl-legend i {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 6px;
+      background: var(--c);
+    }
+
+    .h { --c: var(--t); }
+    .g { --c: var(--v); }
+    .e { --c: var(--p); }
+    .t { --c: var(--a); }
+
+    /* Interactive SVG parts */
+    .part {
+      --c: var(--t);
+      cursor: pointer;
+      outline: none;
+      opacity: 1;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .go .part {
+      animation: pin 0.8s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+      animation-delay: calc(var(--i) * 0.22s);
+    }
+
+    @keyframes pin {
+      from {
+        opacity: 0;
+        transform: scale(0.4);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    .part .n {
+      fill: #0d1740;
+      stroke: var(--c);
+      stroke-width: 2.5;
+      transition: fill 0.3s;
+    }
+
+    .part .tx {
+      fill: var(--c);
+      font: 700 13px 'Space Grotesk', sans-serif;
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+    }
+
+    .part .ln {
+      stroke: var(--c);
+      stroke-width: 4.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+
+    .part .bx {
+      fill: #0d1740;
+      stroke: var(--c);
+      stroke-width: 2.5;
+    }
+
+    .halo {
+      fill: rgba(0, 0, 0, 0);
+      pointer-events: all;
+      stroke: var(--c);
+      stroke-width: 2;
+      stroke-dasharray: 7 6;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .part:hover .halo,
+    .part:focus-visible .halo {
+      opacity: 0.55;
+    }
+
+    .part.on .halo {
+      opacity: 1;
+      animation: dash 0.9s linear infinite;
+    }
+
+    @keyframes dash {
+      to { stroke-dashoffset: -26; }
+    }
+
+    .part.on .n,
+    .part.on .bx {
+      fill: color-mix(in srgb, var(--c) 22%, #0d1740);
+    }
+
+    .part.on > *:not(.halo) {
+      filter: drop-shadow(0 0 7px var(--c));
+    }
+
+    .mol {
+      animation: fl 5s ease-in-out infinite;
+    }
+
+    @keyframes fl {
+      50% { transform: translateY(-6px); }
+    }
+
+    .sway {
+      transform-box: fill-box;
+      transform-origin: 50% 0;
+      animation: sw 3.2s ease-in-out infinite alternate;
+    }
+
+    .sway.b {
+      animation-delay: -1.6s;
+    }
+
+    @keyframes sw {
+      from { transform: rotate(-1.6deg); }
+      to { transform: rotate(1.6deg); }
+    }
+
+    .brk {
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+    }
+
+    .bl {
+      font: 700 12px 'Inter', sans-serif;
+      letter-spacing: 0.12em;
+    }
+
+    .bs {
+      font: 500 12px 'Inter', sans-serif;
+      fill: var(--m);
+    }
+
+    .drift {
+      animation: dr 6s ease-in-out infinite alternate;
+    }
+
+    @keyframes dr {
+      to { transform: translateY(-8px); }
+    }
+
+    /* Info Panel */
+    .pl-info {
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      min-height: 420px;
+    }
+
+    .pl-info .pill {
+      align-self: flex-start;
+      background: color-mix(in srgb, var(--c) 18%, transparent);
+      color: var(--c);
+    }
+
+    .pl-info h3 {
+      font-size: clamp(26px, 3.2vw, 38px);
+      margin: 14px 0 6px;
+      color: var(--c);
+    }
+
+    .pl-info .fm {
+      font: 600 14px 'Inter', sans-serif;
+      color: var(--m);
+      margin-bottom: 12px;
+    }
+
+    .pl-info p {
+      color: #c9d3f5;
+      font-size: 16px;
+    }
+
+    .pl-info ul {
+      list-style: none;
+      padding: 0;
+      margin: 16px 0 0;
+      display: grid;
+      gap: 10px;
+    }
+
+    .pl-info li {
+      padding: 10px 14px 10px 40px;
+      border-radius: 14px;
+      background: #ffffff0c;
+      position: relative;
+      font-size: 15px;
+      color: #dbe3ff;
+    }
+
+    .pl-info li::before {
+      content: "✦";
+      position: absolute;
+      left: 14px;
+      color: var(--c);
+    }
+
+    .swap > * {
+      animation: sw-in 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    .swap > *:nth-child(2) { animation-delay: 0.05s; }
+    .swap > *:nth-child(3) { animation-delay: 0.1s; }
+    .swap > *:nth-child(4) { animation-delay: 0.16s; }
+    .swap > *:nth-child(5) { animation-delay: 0.22s; }
+    .swap li:nth-child(1) { animation: sw-in 0.55s 0.25s both; }
+    .swap li:nth-child(2) { animation: sw-in 0.55s 0.35s both; }
+    .swap li:nth-child(3) { animation: sw-in 0.55s 0.45s both; }
+
+    @keyframes sw-in {
+      from {
+        opacity: 0;
+        transform: translateX(24px);
+        filter: blur(4px);
+      }
+    }
+
+    .pl-ctl {
+      margin-top: auto;
+      padding-top: 20px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .pl-ctl span {
+      color: var(--m);
+      font: 600 13px 'Inter', sans-serif;
+      margin-left: auto;
+    }
+
+    .pl-hint {
+      position: absolute;
+      left: 50%;
+      bottom: 44px;
+      transform: translateX(-50%);
+      font: 600 12px 'Inter', sans-serif;
+      color: var(--a);
+      background: #070b1fcc;
+      border: 1px solid #ffb54755;
+      padding: 6px 14px;
+      border-radius: 99px;
+      pointer-events: none;
+      animation: bob 1.8s ease-in-out infinite;
+      transition: opacity 0.4s;
+    }
+
+    @keyframes bob {
+      50% { transform: translate(-50%, -6px); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bg"></canvas>
+
+  <section id="phospho">
+    <div class="in">
+      <span class="tag">STRUCTURE EXPLORER</span>
+      <h2>Inside a <b>phospholipid</b></h2>
+      <p class="lead">Tap any part of the molecule to see what it is and what it does.</p>
+      <div class="pl-grid">
+        <div class="pl-card pl-stage">
+          <svg id="pl-svg" viewBox="0 0 560 460" role="group" aria-label="Phospholipid structure"></svg>
+          <div class="pl-hint" id="pl-hint">👆 tap a part</div>
+          <div class="pl-legend">
+            <span class="h"><i></i>Hydrophilic head</span>
+            <span class="g"><i></i>Glycerol backbone</span>
+            <span class="e"><i></i>Ester bonds</span>
+            <span class="t"><i></i>Hydrophobic tails</span>
+          </div>
+        </div>
+        <div class="pl-card pl-info h swap" id="pl-info"></div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      const svg = document.getElementById('pl-svg');
+      const info = document.getElementById('pl-info');
+      const hint = document.getElementById('pl-hint');
+      if (!svg || !info) return;
+
+      const X = 250;
+      const NS = 'http://www.w3.org/2000/svg';
+
+      const ln = (a, b, c, d) =>
+        `<line class="ln" x1="${a}" y1="${b}" x2="${c}" y2="${d}"/>`;
+      const nd = (x, y, r, t, fs) =>
+        `<circle class="n" cx="${x}" cy="${y}" r="${r}"/>` +
+        (t ? `<text class="tx" x="${x}" y="${y + 1}" style="font-size:${fs || 13}px">${t}</text>` : '');
+      const bx = (x, y, w, h, t) =>
+        `<rect class="bx" x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="9"/>` +
+        `<text class="tx" x="${x}" y="${y + 1}" style="font-size:12px">${t}</text>`;
+
+      function zig(x, y0, y1, k) {
+        const n = Math.round((y1 - y0) / 14);
+        const p = [[x, y0]];
+        for (let i = 1; i <= n; i++) {
+          p.push([x + (i % 2 ? 9 : -9) + (k && i >= k ? 16 : 0), y0 + i * 14]);
+        }
+        return p;
+      }
+
+      const d = (p) => 'M' + p.map((q) => q.join(' ')).join('L');
+      const t1 = zig(192, 330, 424, 0);
+      const t2 = zig(312, 292, 424, 4);
+      const ct = t2[4];
+      const cb = t2[3];
+
+      const PARTS = [
+        [
+          'choline',
+          'h',
+          `${ln(X, 62, 212, 44)}${ln(X, 62, 288, 44)}${ln(X, 62, X, 26)}${ln(X, 79, X, 128)}${nd(X, 62, 17, 'N⁺')}${nd(212, 44, 11, 'CH₃', 8)}${nd(288, 44, 11, 'CH₃', 8)}${nd(X, 26, 11, 'CH₃', 8)}${nd(X, 98, 5)}${nd(X, 114, 5)}`
+        ],
+        [
+          'phosphate',
+          'h',
+          `${ln(X - 22, 150, X - 16, 150)}${ln(X + 22, 146, X + 34, 146)}${ln(X + 22, 154, X + 34, 154)}${ln(X, 172, X, 182)}${nd(X, 150, 22, 'P', 18)}${nd(X - 40, 150, 12, 'O⁻', 10)}${nd(X + 44, 150, 12, 'O', 10)}${nd(X, 184, 9, 'O', 10)}`
+        ],
+        [
+          'glycerol',
+          'g',
+          `${ln(X, 193, X, 214)}${ln(X, 214, X, 290)}${nd(X, 214, 10, 'C', 10)}${nd(X, 252, 10, 'C', 10)}${nd(X, 290, 10, 'C', 10)}<text class="tx" x="${X + 26}" y="214" style="font-size:10px;opacity:.8">C3</text><text class="tx" x="${X - 26}" y="252" style="font-size:10px;opacity:.8">C2</text><text class="tx" x="${X - 26}" y="290" style="font-size:10px;opacity:.8">C1</text>`
+        ],
+        [
+          'ester',
+          'e',
+          `${ln(X, 290, 220, 308)}${bx(192, 316, 56, 28, 'O=C–O')}`
+        ],
+        [
+          'ester',
+          'e',
+          `${ln(X, 252, 284, 270)}${bx(312, 278, 56, 28, 'O=C–O')}`
+        ],
+        [
+          'tail1',
+          't',
+          `<g class="sway"><path class="ln" d="${d(t1)}"/></g>${nd(t1[t1.length - 1][0], 432, 0)}<text class="tx" x="${t1[t1.length - 1][0]}" y="440" style="font-size:10px">CH₃</text>`
+        ],
+        [
+          'tail2',
+          't',
+          `<g class="sway b"><path class="ln" d="${d(t2)}"/><path class="ln" style="stroke-width:2;stroke:var(--p)" transform="translate(5,-1)" d="${d([cb, ct])}"/><text class="tx" x="${ct[0] + 34}" y="${ct[1] - 8}" style="font-size:11px;fill:var(--p)">cis C=C</text></g><text class="tx" x="${t2[t2.length - 1][0]}" y="440" style="font-size:10px">CH₃</text>`
+        ]
+      ];
+
+      let s = `<rect x="0" y="0" width="560" height="205" rx="20" fill="#2f7bff" opacity=".09"/>`;
+      s += `<rect x="0" y="205" width="560" height="255" rx="20" fill="#ffb547" opacity=".04"/>`;
+      s += `<line x1="0" y1="205" x2="560" y2="205" stroke="#ffffff33" stroke-dasharray="4 6"/>`;
+      s += `<text class="bs" x="16" y="26">💧 WATER</text><text class="bs" x="16" y="446">LIPID INTERIOR</text>`;
+      s += `<g class="drift"><path class="brk" stroke="#2ee6c5" d="M432 24v172M424 24h8M424 196h8"/><text class="bl" x="444" y="100" fill="#2ee6c5">HYDRO-</text><text class="bl" x="444" y="116" fill="#2ee6c5">PHILIC</text><text class="bs" x="444" y="134">polar head</text>`;
+      s += `<path class="brk" stroke="#ffb547" d="M432 300v132M424 300h8M424 432h8"/><text class="bl" x="444" y="354" fill="#ffb547">HYDRO-</text><text class="bl" x="444" y="370" fill="#ffb547">PHOBIC</text><text class="bs" x="444" y="388">non-polar tails</text></g>`;
+      s += '<g class="mol">';
+
+      PARTS.forEach(([id, c, body], i) => {
+        s += `<g class="part ${c}" data-id="${id}" tabindex="0" role="button" aria-label="${id}" style="--i:${Math.min(i, 5)}">${body}</g>`;
+      });
+
+      svg.innerHTML = s + '</g>';
+
+      document.querySelectorAll('.part').forEach((g) => {
+        try {
+          const b = g.getBBox();
+          const h = document.createElementNS(NS, 'rect');
+          h.setAttribute('class', 'halo');
+          h.setAttribute('x', b.x - 7);
+          h.setAttribute('y', b.y - 7);
+          h.setAttribute('width', b.width + 14);
+          h.setAttribute('height', b.height + 14);
+          h.setAttribute('rx', 14);
+          g.prepend(h);
+        } catch (err) {}
+      });
+
+      const INFO = {
+        all: {
+          c: 'h',
+          pill: 'Amphipathic molecule',
+          t: 'Phospholipid',
+          f: 'Glycerol + 2 fatty acids + phosphate head',
+          p: 'One molecule with two personalities: a water-loving head and two water-avoiding tails. That split is why phospholipids build cell membranes.',
+          l: [
+            'Hydrophilic head faces water',
+            'Hydrophobic tails hide from water',
+            'Self-assembles into the bilayer'
+          ]
+        },
+        choline: {
+          c: 'h',
+          pill: 'Hydrophilic · head group',
+          t: 'Choline head group',
+          f: '–CH₂CH₂–N⁺(CH₃)₃',
+          p: 'A positively charged nitrogen with three methyl groups. It is one of several possible head groups, and it is polar, so it dissolves happily in water.',
+          l: [
+            'Positive charge attracts water molecules',
+            'Other head groups (serine, ethanolamine) give other phospholipids',
+            'Sits on the outer surface of the membrane'
+          ]
+        },
+        phosphate: {
+          c: 'h',
+          pill: 'Hydrophilic · linker',
+          t: 'Phosphate group',
+          f: '–O–PO₄⁻–O–',
+          p: 'The negatively charged phosphate joins the head to glycerol. It is the reason these molecules are called phospho-lipids.',
+          l: [
+            'Carries a negative charge, so it is strongly polar',
+            'Forms hydrogen bonds with water',
+            'Links choline to glycerol carbon 3'
+          ]
+        },
+        glycerol: {
+          c: 'g',
+          pill: 'Backbone',
+          t: 'Glycerol',
+          f: '3-carbon alcohol (C1, C2, C3)',
+          p: 'The small three-carbon backbone that holds everything together. Each carbon has a place for one partner.',
+          l: [
+            'C3 binds the phosphate head',
+            'C1 and C2 bind the two fatty acid tails',
+            'Connects the polar head to the non-polar tails'
+          ]
+        },
+        ester: {
+          c: 'e',
+          pill: 'Covalent bond',
+          t: 'Ester bonds',
+          f: 'Glycerol –OH + HOOC–fatty acid → ester + H₂O',
+          p: 'Strong covalent links between glycerol and each fatty acid. They form by condensation, which releases a molecule of water.',
+          l: [
+            'One ester bond per fatty acid tail',
+            'Formed by a condensation (dehydration) reaction',
+            'Hold the tails firmly onto the backbone'
+          ]
+        },
+        tail1: {
+          c: 't',
+          pill: 'Hydrophobic · tail',
+          t: 'Saturated fatty acid tail',
+          f: 'Straight chain · 12–24 carbons · no C=C',
+          p: 'A long hydrocarbon chain with no double bonds. It is non-polar, so it avoids water and tucks into the membrane interior.',
+          l: [
+            'Straight chains pack tightly together',
+            'Only C–H and C–C bonds, so no hydrogen bonds with water',
+            'Gives the membrane its stable core'
+          ]
+        },
+        tail2: {
+          c: 't',
+          pill: 'Hydrophobic · tail',
+          t: 'Unsaturated fatty acid tail',
+          f: 'cis C=C double bond · ~30° kink',
+          p: 'A rigid cis double bond bends the chain. The kink stops the tails from packing tightly, which keeps the membrane fluid and flexible.',
+          l: [
+            'The kink prevents crystal-like packing',
+            'Supports membrane fluidity and flexibility',
+            'Same idea that keeps olive oil liquid at room temperature'
+          ]
+        }
+      };
+
+      const ORDER = ['choline', 'phosphate', 'glycerol', 'ester', 'tail1', 'tail2'];
+      let cur = -1;
+
+      function show(id) {
+        const o = INFO[id];
+        if (!o) return;
+        cur = ORDER.indexOf(id);
+        document.querySelectorAll('.part').forEach((p) =>
+          p.classList.toggle('on', p.dataset.id === id)
+        );
+        info.className = 'pl-card pl-info ' + o.c;
+        info.innerHTML =
+          `<span class="pill">${o.pill}</span>` +
+          `<h3>${o.t}</h3>` +
+          `<div class="fm">${o.f}</div>` +
+          `<p>${o.p}</p>` +
+          `<ul>${o.l.map((x) => `<li>${x}</li>`).join('')}</ul>` +
+          `<div class="pl-ctl">` +
+          `<button class="btn" id="pl-next">${cur < 0 || cur === ORDER.length - 1 ? 'Start tour' : 'Next part →'}</button>` +
+          `<button class="btn ghost" id="pl-replay">↻ Replay</button>` +
+          `<span>${cur < 0 ? 'Overview' : cur + 1 + ' / ' + ORDER.length}</span>` +
+          `</div>`;
+        info.classList.remove('swap');
+        void info.offsetWidth;
+        info.classList.add('swap');
+        if (hint) hint.style.opacity = '0';
+
+        document.getElementById('pl-next').onclick = () =>
+          show(ORDER[(cur + 1) % ORDER.length]);
+        document.getElementById('pl-replay').onclick = () => {
+          svg.classList.remove('go');
+          void svg.getBoundingClientRect();
+          svg.classList.add('go');
+          show('all');
+        };
+      }
+
+      svg.addEventListener('click', (e) => {
+        const p = e.target.closest('.part');
+        if (p) show(p.dataset.id);
+      });
+
+      svg.addEventListener('keydown', (e) => {
+        if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('part')) {
+          e.preventDefault();
+          show(e.target.dataset.id);
+        }
+      });
+
+      show('all');
+      svg.classList.add('go');
+    })();
+
+    /* Ambient particle background */
+    (function () {
+      const c = document.getElementById('bg');
+      if (!c) return;
+      const x = c.getContext('2d');
+      let W, H;
+      const P = [];
+
+      function rs() {
+        W = c.width = innerWidth;
+        H = c.height = innerHeight;
+      }
+      rs();
+      addEventListener('resize', rs);
+
+      for (let i = 0; i < 40; i++) {
+        P.push({
+          x: Math.random() * 2000,
+          y: Math.random() * 1200,
+          r: 3 + Math.random() * 9,
+          vx: (Math.random() - 0.5) * 0.3,
+          vy: (Math.random() - 0.5) * 0.3,
+          h: [168, 38, 336][i % 3]
+        });
+      }
+
+      (function f() {
+        x.clearRect(0, 0, W, H);
+        P.forEach((p) => {
+          p.x = (p.x + p.vx + W) % W;
+          p.y = (p.y + p.vy + H) % H;
+          const g = x.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 3);
+          g.addColorStop(0, `hsla(${p.h},90%,65%,.5)`);
+          g.addColorStop(1, 'transparent');
+          x.fillStyle = g;
+          x.beginPath();
+          x.arc(p.x, p.y, p.r * 3, 0, Math.PI * 2);
+          x.fill();
+        });
+        x.strokeStyle = '#ffffff10';
+        P.forEach((a, i) =>
+          P.slice(i + 1).forEach((b) => {
+            const dist = Math.hypot(a.x - b.x, a.y - b.y);
+            if (dist < 130) {
+              x.beginPath();
+              x.moveTo(a.x, a.y);
+              x.lineTo(b.x, b.y);
+              x.stroke();
+            }
+          })
+        );
+        requestAnimationFrame(f);
+      })();
+    })();
+  </script>
+</body>
+</html>
