@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lipids Made Simple</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070b1f;--t:#2ee6c5;--a:#ffb547;--p:#ff5e9c;--w:#eaf0ff;--m:#9aa7cf;color-scheme:dark}
+*{box-sizing:border-box;margin:0}html{scroll-snap-type:y mandatory;scroll-behavior:smooth}
+body{background:var(--bg);color:var(--w);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:hidden}
+canvas#bg{position:fixed;inset:0;z-index:-1}
+section{min-height:100vh;scroll-snap-align:start;display:grid;place-items:center;padding:clamp(70px,9vh,100px) 6vw 50px;position:relative}
+.in{max-width:1100px;width:100%}
+h1,h2,h3{font-family:'Space Grotesk',sans-serif;line-height:1.05}
+h1{font-size:clamp(44px,8vw,104px);background:linear-gradient(100deg,var(--t),var(--a) 55%,var(--p));-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200%;animation:flow 6s linear infinite}
+h2{font-size:clamp(30px,4.6vw,56px);margin-bottom:10px}h2 b{color:var(--t)}
+@keyframes flow{to{background-position:200%}}
+.tag{display:inline-block;padding:5px 14px;border:1px solid var(--t);color:var(--t);border-radius:99px;font:600 12px Inter;letter-spacing:.14em;margin-bottom:18px}
+.lead{color:var(--m);max-width:640px;margin:10px 0 28px}
+.grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:#ffffff0d;border:1px solid #ffffff1f;border-radius:22px;padding:26px;backdrop-filter:blur(14px);transition:transform .3s,border-color .3s,box-shadow .3s}
+.card:hover{transform:translateY(-8px) rotate(-.6deg);border-color:var(--t);box-shadow:0 20px 50px #2ee6c533}
+.card h3{font-size:26px;margin:8px 0}.card small{color:var(--a);font-weight:600}.card p{color:var(--m);font-size:15px}
+.ico{font-size:38px;display:block;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.rv{opacity:0;transform:translateY(40px) scale(.97);transition:opacity .8s,transform .8s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--i,0)*.12s)}
+.show .rv{opacity:1;transform:none}
+.hero{text-align:center}.hero .lead{margin-inline:auto}
+.hero img{width:min(180px,40vw);border-radius:28px;margin-top:10px;animation:bob 4s ease-in-out infinite;box-shadow:0 0 70px #2ee6c555}
+.cue{position:absolute;bottom:22px;left:50%;color:var(--m);font-size:13px;animation:bob 1.6s infinite}
+.btn{background:linear-gradient(90deg,var(--t),var(--a));color:#04122a;border:0;padding:12px 26px;border-radius:99px;font:700 15px Inter;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:scale(1.06);box-shadow:0 8px 30px #2ee6c577}
+.two{display:grid;gap:34px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:center}
+#jar{height:300px;border-radius:24px;border:2px solid #ffffff33;position:relative;overflow:hidden;background:linear-gradient(#0b2d63aa 38%,#1c6cd1aa)}
+#jar::before{content:"OIL";position:absolute;inset:0 0 62%;background:#ffb547cc;display:grid;place-items:center;font:700 14px Inter;color:#4a2f00;transition:opacity .6s;letter-spacing:.2em}
+#jar.mix::before{opacity:0}
+#jar i{position:absolute;width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff9,var(--a));left:var(--x);top:var(--y);transition:all 1.2s cubic-bezier(.3,1.4,.5,1);opacity:0}
+#jar.mix i{opacity:1;animation:drift 2.4s ease-in-out infinite alternate}
+@keyframes drift{to{translate:18px -22px}}
+.tabs{display:flex;gap:10px;margin-bottom:18px}.tab{padding:9px 20px;border-radius:99px;border:1px solid #ffffff33;background:none;color:var(--w);cursor:pointer;font:600 14px Inter;transition:.3s}
+.tab.on{background:var(--t);color:#04122a;border-color:var(--t)}
+.pane{display:none;animation:pop .6s}.pane.on{display:block}@keyframes pop{from{opacity:0;transform:scale(.94)}}
+.pane img,.img{width:100%;border-radius:20px;background:#fff;padding:10px}
+.pill{display:inline-block;padding:4px 12px;border-radius:99px;font:600 13px Inter;margin:3px 4px 3px 0}
+.pill.h{background:#2ee6c522;color:var(--t)}.pill.o{background:#ffb54722;color:var(--a)}
+#bil{width:100%;height:260px;background:#0a1230;border-radius:22px;border:1px solid #ffffff22}
+#bil .l{animation:wob 2.6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+@keyframes wob{to{transform:translateY(5px) rotate(4deg)}}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.chip{padding:10px 18px;border-radius:14px;background:#ffffff12;border:1px solid #ffffff22;transition:.3s}.chip:hover{background:var(--p);transform:scale(1.08)}
+.q{margin-bottom:16px}.q h3{font-size:20px;margin-bottom:10px}
+.op{display:inline-block;margin:4px 8px 4px 0;padding:9px 18px;border-radius:12px;border:1px solid #ffffff33;background:#ffffff0a;color:var(--w);cursor:pointer;font:15px Inter;transition:.25s}
+.op:hover{border-color:var(--t)}.op.ok{background:#2ee6c5;color:#04122a;animation:pop .5s}.op.no{background:var(--p);animation:shake .4s}
+@keyframes shake{25%{translate:-6px}75%{translate:6px}}
+nav{position:fixed;right:18px;top:50%;translate:0 -50%;display:grid;gap:12px;z-index:5}
+nav a{width:11px;height:11px;border-radius:50%;background:#ffffff44;transition:.3s}nav a.on{background:var(--t);transform:scale(1.7);box-shadow:0 0 14px var(--t)}
+#bar{position:fixed;top:0;left:0;height:4px;background:linear-gradient(90deg,var(--t),var(--p));width:0;z-index:9}
+@media(max-width:700px){nav{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style></head><body>
+<canvas id="bg"></canvas><div id="bar"></div><nav id="nav"></nav>
+
+<section id="s1" class="hero show"><div class="in">
+<span class="tag rv">BIOLOGY ESSENTIALS</span>
+<h1 class="rv" style="--i:1">Lipids<br>Made Simple</h1>
+<p class="lead rv" style="--i:2">How do molecular shapes help lipids store energy and build protective cell membranes?</p>
+<img class="rv" style="--i:3" src="assets/image1.webp" alt="Lipid molecule model"></div>
+<div class="cue">scroll ↓</div></section>
+
+<section id="s2"><div class="in">
+<span class="tag rv">CLASSIFICATION</span><h2 class="rv">Three <b>families</b> of lipids</h2>
+<div class="grid" style="margin-top:26px">
+<div class="card rv" style="--i:1"><span class="ico">🧈</span><h3>Simple</h3><small>Fats &amp; waxes</small><p>Fatty acids joined to glycerol or long alcohols. Body fat, beeswax, plant cuticle.</p></div>
+<div class="card rv" style="--i:2"><span class="ico">🧬</span><h3>Compound</h3><small>Phospho- &amp; glycolipids</small><p>Fatty acids plus phosphate, sugar or protein groups. Membranes and myelin sheaths.</p></div>
+<div class="card rv" style="--i:3"><span class="ico">💎</span><h3>Derived</h3><small>Steroids &amp; free acids</small><p>Made from other lipids, with fused rings. Cholesterol, vitamin D, prostaglandins.</p></div></div></div></section>
+
+<section id="s3"><div class="in two">
+<div><span class="tag rv">CORE BEHAVIOR</span><h2 class="rv">Why oil and water <b>don't mix</b></h2>
+<p class="lead rv" style="--i:1">Water is polar and forms hydrogen bonds with itself. Lipids are mostly non-polar hydrocarbon, so they cluster together and float as a separate layer.</p>
+<div class="rv" style="--i:2"><span class="pill h">Hydrophilic = water-loving</span><span class="pill o">Hydrophobic = water-avoiding</span></div><br>
+<button class="btn rv" style="--i:3" id="shake">Shake the jar!</button></div>
+<div id="jar" class="rv" style="--i:2"></div></div></section>
+
+<section id="s4"><div class="in two">
+<div><span class="tag rv">ANATOMY</span><h2 class="rv">A <b>head</b> and a <b>tail</b></h2>
+<p class="lead rv" style="--i:1">A fatty acid has a polar carboxyl head (–COOH) and a 12–24 carbon hydrocarbon tail. Double bonds change the tail's shape.</p>
+<div class="tabs rv" style="--i:2"><button class="tab on" data-p="a">Saturated</button><button class="tab" data-p="b">Unsaturated (cis)</button></div>
+<div class="pane on" id="a"><span class="pill o">Straight chain</span><span class="pill h">Packs tightly → solid (butter, lard)</span></div>
+<div class="pane" id="b"><span class="pill o">30° kink</span><span class="pill h">Can't pack → liquid (olive oil)</span></div></div>
+<div class="rv" style="--i:2"><div class="pane on" id="ia"><img src="assets/image7.webp" alt="Saturated"></div><div class="pane" id="ib"><img src="assets/image8.webp" alt="Unsaturated"></div></div></div></section>
+
+<section id="s5"><div class="in two">
+<div><span class="tag rv">PHOSPHOLIPIDS</span><h2 class="rv">Self-assembling <b>membranes</b></h2>
+<p class="lead rv" style="--i:1">Phospholipids are amphipathic: a water-loving phosphate head and two oily tails. In water they form a double layer, the bilayer, with tails hidden inside. It is the basic frame of every cell membrane.</p>
+<div class="chips rv" style="--i:2"><span class="chip">Barrier</span><span class="chip">Controls exchange</span><span class="chip">Flexible</span><span class="chip">Cell integrity</span></div></div>
+<svg id="bil" class="rv" style="--i:2" viewBox="0 0 520 260"></svg></div></section>
+
+<section id="s6"><div class="in two">
+<div><span class="tag rv">STEROID ARCHITECTURE</span><h2 class="rv"><b>Cholesterol</b>: four linked rings</h2>
+<p class="lead rv" style="--i:1">A rigid steroid skeleton with no glycerol. It steadies membrane fluidity and is the raw material for hormones and vitamin D. It is made mostly in the liver.</p>
+<div class="chips rv" style="--i:2"><span class="chip">HDL · beneficial</span><span class="chip">LDL · harmful</span><span class="chip">Estrogen</span><span class="chip">Testosterone</span><span class="chip">Cortisol</span><span class="chip">Vitamin D</span></div></div>
+<img class="img rv" style="--i:2" src="assets/image13.webp" alt="Cholesterol model"></div></section>
+
+<section id="s7"><div class="in">
+<span class="tag rv">CHECK YOURSELF</span><h2 class="rv">Solve correctly &amp; <b>take a treat</b> 🍬</h2>
+<div class="rv" style="--i:1;margin-top:22px" id="quiz"></div></div></section>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const secs=$$('section');
+secs.forEach((s,i)=>{const a=document.createElement('a');a.href='#'+s.id;nav.append(a)});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('show');$$('nav a').forEach((a,i)=>a.classList.toggle('on',secs[i]===e.target))}}),{threshold:.35});
+secs.forEach(s=>io.observe(s));
+addEventListener('scroll',()=>bar.style.width=scrollY/(document.body.scrollHeight-innerHeight)*100+'%');
+// oil jar
+for(let i=0;i<14;i++){const d=document.createElement('i');d.style.cssText=`--s:${14+Math.random()*26}px;--x:${Math.random()*88}%;--y:${30+Math.random()*60}%;animation-delay:${-Math.random()*2}s`;jar.append(d)}
+shake.onclick=()=>{jar.classList.add('mix');shake.textContent='Watch them separate…';setTimeout(()=>{jar.classList.remove('mix');shake.textContent='Shake the jar!'},3600)};
+// tabs
+$$('.tab').forEach(t=>t.onclick=()=>{$$('.tab').forEach(x=>x.classList.toggle('on',x===t));['a','b'].forEach(k=>{$('#'+k).classList.toggle('on',k===t.dataset.p);$('#i'+k).classList.toggle('on',k===t.dataset.p)})});
+// bilayer
+let sv='';for(let r=0;r<2;r++)for(let i=0;i<13;i++){const x=28+i*38,hy=r?190:70,d=r?-1:1,dl=(Math.random()*-2).toFixed(2);
+sv+=`<g class="l" style="animation-delay:${dl}s"><circle cx="${x}" cy="${hy}" r="13" fill="#2ee6c5"/><path d="M${x-5} ${hy+d*12}v${d*52}M${x+5} ${hy+d*12}v${d*52}" stroke="#ffb547" stroke-width="4" stroke-linecap="round"/></g>`}
+bil.innerHTML=sv+'<text x="260" y="136" fill="#9aa7cf" font-size="12" text-anchor="middle">hydrophobic core</text>';
+// quiz
+const Q=[["Where is most of the body's cholesterol made?",["Kidneys","Liver","Pancreas"],1],["Which type returns excess cholesterol to the liver?",["LDL","HDL","Both"],1],["Which hormone prepares the uterus for pregnancy?",["Estrogen","Testosterone","Progesterone"],2]];
+let sc=0;Q.forEach(([q,o,c])=>{const d=document.createElement('div');d.className='q';d.innerHTML=`<h3>${q}</h3>`;
+o.forEach((t,i)=>{const b=document.createElement('button');b.className='op';b.textContent=t;b.onclick=()=>{if(d.done)return;if(i===c){d.done=1;b.classList.add('ok');sc++;if(sc===Q.length)party()}else b.classList.add('no')};d.append(b)});quiz.append(d)});
+function party(){for(let i=0;i<60;i++){const e=document.createElement('span');e.textContent=['🍬','✨','🎉'][i%3];e.style.cssText=`position:fixed;left:${Math.random()*100}vw;top:-30px;font-size:${18+Math.random()*22}px;z-index:20;transition:transform ${2+Math.random()*2}s ease-in,opacity 3s;pointer-events:none`;document.body.append(e);requestAnimationFrame(()=>{e.style.transform=`translateY(110vh) rotate(${Math.random()*540}deg)`;e.style.opacity=.2});setTimeout(()=>e.remove(),4500)}}
+// molecule background
+const c=$('#bg'),x=c.getContext('2d');let W,H,P=[];
+function rs(){W=c.width=innerWidth;H=c.height=innerHeight}rs();addEventListener('resize',rs);
+for(let i=0;i<46;i++)P.push({x:Math.random()*2e3,y:Math.random()*1200,r:3+Math.random()*9,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,h:[168,38,336][i%3]});
+(function f(){x.clearRect(0,0,W,H);P.forEach(p=>{p.x=(p.x+p.vx+W)%W;p.y=(p.y+p.vy+H)%H;const g=x.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*3);g.addColorStop(0,`hsla(${p.h},90%,65%,.55)`);g.addColorStop(1,'transparent');x.fillStyle=g;x.beginPath();x.arc(p.x,p.y,p.r*3,0,7);x.fill()});
+x.strokeStyle='#ffffff10';P.forEach((a,i)=>P.slice(i+1).forEach(b=>{const d=Math.hypot(a.x-b.x,a.y-b.y);if(d<130){x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke()}}));requestAnimationFrame(f)})();
+</script></body></html>
