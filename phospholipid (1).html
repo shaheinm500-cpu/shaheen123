@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Phospholipid Structure — Lipids Made Simple</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #070b1f;
+      --t: #2ee6c5;
+      --a: #ffb547;
+      --p: #ff5e9c;
+      --v: #b79bff;
+      --w: #eaf0ff;
+      --m: #9aa7cf;
+      color-scheme: dark;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--w);
+      font: 17px/1.55 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    canvas#bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    h1, h2, h3 {
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      line-height: 1.08;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 5px 14px;
+      border: 1px solid var(--t);
+      color: var(--t);
+      border-radius: 99px;
+      font: 600 12px 'Inter', sans-serif;
+      letter-spacing: 0.14em;
+      margin-bottom: 16px;
+      text-transform: uppercase;
+    }
+
+    .btn {
+      background: linear-gradient(90deg, var(--t), var(--a));
+      color: #04122a;
+      border: 0;
+      padding: 11px 24px;
+      border-radius: 99px;
+      font: 700 15px 'Inter', sans-serif;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn:hover {
+      transform: scale(1.06);
+      box-shadow: 0 8px 30px #2ee6c577;
+    }
+
+    .btn.ghost {
+      background: none;
+      color: var(--w);
+      border: 1px solid #ffffff44;
+    }
+
+    .btn.ghost:hover {
+      box-shadow: 0 8px 24px #ffffff1f;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 99px;
+      font: 600 13px 'Inter', sans-serif;
+    }
+
+    @keyframes flow {
+      to { background-position: 200%; }
+    }
+
+    /* ===== PHOSPHOLIPID SECTION ===== */
+    #phospho {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: clamp(40px, 7vh, 80px) 5vw;
+    }
+
+    #phospho .in {
+      max-width: 1180px;
+      width: 100%;
+    }
+
+    #phospho h2 {
+      font-size: clamp(30px, 4.6vw, 56px);
+      margin-bottom: 8px;
+    }
+
+    #phospho h2 b {
+      background: linear-gradient(100deg, var(--t), var(--a) 55%, var(--p));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      background-size: 200%;
+      animation: flow 6s linear infinite;
+    }
+
+    #phospho .lead {
+      color: var(--m);
+      max-width: 620px;
+      margin-bottom: 24px;
+    }
+
+    .pl-grid {
+      display: grid;
+      gap: 24px;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      align-items: stretch;
+    }
+
+    @media (max-width: 860px) {
+      .pl-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .pl-card {
+      background: #ffffff0d;
+      border: 1px solid #ffffff1f;
+      border-radius: 24px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .pl-stage {
+      padding: 14px;
+      position: relative;
+    }
+
+    #pl-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .pl-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      padding: 4px 12px 8px;
+      font: 600 12px 'Inter', sans-serif;
+      color: var(--m);
+    }
+
+    .pl-legend i {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 6px;
+      background: var(--c);
+    }
+
+    .h { --c: var(--t); }
+    .g { --c: var(--v); }
+    .e { --c: var(--p); }
+    .t { --c: var(--a); }
+
+    /* Interactive SVG parts */
+    .part {
+      --c: var(--t);
+      cursor: pointer;
+      outline: none;
+      opacity: 1;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .go .part {
+      animation: pin 0.8s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+      animation-delay: calc(var(--i) * 0.22s);
+    }
+
+    @keyframes pin {
+      from {
+        opacity: 0;
+        transform: scale(0.4);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    .part .n {
+      fill: #0d1740;
+      stroke: var(--c);
+      stroke-width: 2.5;
+      transition: fill 0.3s;
+    }
+
+    .part .tx {
+      fill: var(--c);
+      font: 700 13px 'Space Grotesk', sans-serif;
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+    }
+
+    .part .ln {
+      stroke: var(--c);
+      stroke-width: 4.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+
+    .part .bx {
+      fill: #0d1740;
+      stroke: var(--c);
+      stroke-width: 2.5;
+    }
+
+    .halo {
+      fill: rgba(0, 0, 0, 0);
+      pointer-events: all;
+      stroke: var(--c);
+      stroke-width: 2;
+      stroke-dasharray: 7 6;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .part:hover .halo,
+    .part:focus-visible .halo {
+      opacity: 0.55;
+    }
+
+    .part.on .halo {
+      opacity: 1;
+      animation: dash 0.9s linear infinite;
+    }
+
+    @keyframes dash {
+      to { stroke-dashoffset: -26; }
+    }
+
+    .part.on .n,
+    .part.on .bx {
+      fill: color-mix(in srgb, var(--c) 22%, #0d1740);
+    }
+
+    .part.on > *:not(.halo) {
+      filter: drop-shadow(0 0 7px var(--c));
+    }
+
+    .mol {
+      animation: fl 5s ease-in-out infinite;
+    }
+
+    @keyframes fl {
+      50% { transform: translateY(-6px); }
+    }
+
+    .sway {
+      transform-box: fill-box;
+      transform-origin: 50% 0;
+      animation: sw 3.2s ease-in-out infinite alternate;
+    }
+
+    .sway.b {
+      animation-delay: -1.6s;
+    }
+
+    @keyframes sw {
+      from { transform: rotate(-1.6deg); }
+      to { transform: rotate(1.6deg); }
+    }
+
+    .brk {
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+    }
+
+    .bl {
+      font: 700 12px 'Inter', sans-serif;
+      letter-spacing: 0.12em;
+    }
+
+    .bs {
+      font: 500 12px 'Inter', sans-serif;
+      fill: var(--m);
+    }
+
+    .drift {
+      animation: dr 6s ease-in-out infinite alternate;
+    }
+
+    @keyframes dr {
+      to { transform: translateY(-8px); }
+    }
+
+    /* Info Panel */
+    .pl-info {
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      min-height: 420px;
+    }
+
+    .pl-info .pill {
+      align-self: flex-start;
+      background: color-mix(in srgb, var(--c) 18%, transparent);
+      color: var(--c);
+    }
+
+    .pl-info h3 {
+      font-size: clamp(26px, 3.2vw, 38px);
+      margin: 14px 0 6px;
+      color: var(--c);
+    }
+
+    .pl-info .fm {
+      font: 600 14px 'Inter', sans-serif;
+      color: var(--m);
+      margin-bottom: 12px;
+    }
+
+    .pl-info p {
+      color: #c9d3f5;
+      font-size: 16px;
+    }
+
+    .pl-info ul {
+      list-style: none;
+      padding: 0;
+      margin: 16px 0 0;
+      display: grid;
+      gap: 10px;
+    }
+
+    .pl-info li {
+      padding: 10px 14px 10px 40px;
+      border-radius: 14px;
+      background: #ffffff0c;
+      position: relative;
+      font-size: 15px;
+      color: #dbe3ff;
+    }
+
+    .pl-info li::before {
+      content: "✦";
+      position: absolute;
+      left: 14px;
+      color: var(--c);
+    }
+
+    .swap > * {
+      animation: sw-in 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    .swap > *:nth-child(2) { animation-delay: 0.05s; }
+    .swap > *:nth-child(3) { animation-delay: 0.1s; }
+    .swap > *:nth-child(4) { animation-delay: 0.16s; }
+    .swap > *:nth-child(5) { animation-delay: 0.22s; }
+    .swap li:nth-child(1) { animation: sw-in 0.55s 0.25s both; }
+    .swap li:nth-child(2) { animation: sw-in 0.55s 0.35s both; }
+    .swap li:nth-child(3) { animation: sw-in 0.55s 0.45s both; }
+
+    @keyframes sw-in {
+      from {
+        opacity: 0;
+        transform: translateX(24px);
+        filter: blur(4px);
+      }
+    }
+
+    .pl-ctl {
+      margin-top: auto;
+      padding-top: 20px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .pl-ctl span {
+      color: var(--m);
+      font: 600 13px 'Inter', sans-serif;
+      margin-left: auto;
+    }
+
+    .pl-hint {
+      position: absolute;
+      left: 50%;
+      bottom: 44px;
+      transform: translateX(-50%);
+      font: 600 12px 'Inter', sans-serif;
+      color: var(--a);
+      background: #070b1fcc;
+      border: 1px solid #ffb54755;
+      padding: 6px 14px;
+      border-radius: 99px;
+      pointer-events: none;
+      animation: bob 1.8s ease-in-out infinite;
+      transition: opacity 0.4s;
+    }
+
+    @keyframes bob {
+      50% { transform: translate(-50%, -6px); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bg"></canvas>
+
+  <section id="phospho">
+    <div class="in">
+      <span class="tag">STRUCTURE EXPLORER</span>
+      <h2>Inside a <b>phospholipid</b></h2>
+      <p class="lead">Tap any part of the molecule to see what it is and what it does.</p>
+      <div class="pl-grid">
+        <div class="pl-card pl-stage">
+          <svg id="pl-svg" viewBox="0 0 560 460" role="group" aria-label="Phospholipid structure"></svg>
+          <div class="pl-hint" id="pl-hint">👆 tap a part</div>
+          <div class="pl-legend">
+            <span class="h"><i></i>Hydrophilic head</span>
+            <span class="g"><i></i>Glycerol backbone</span>
+            <span class="e"><i></i>Ester bonds</span>
+            <span class="t"><i></i>Hydrophobic tails</span>
+          </div>
+        </div>
+        <div class="pl-card pl-info h swap" id="pl-info"></div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      const svg = document.getElementById('pl-svg');
+      const info = document.getElementById('pl-info');
+      const hint = document.getElementById('pl-hint');
+      if (!svg || !info) return;
+
+      const X = 250;
+      const NS = 'http://www.w3.org/2000/svg';
+
+      const ln = (a, b, c, d) =>
+        `<line class="ln" x1="${a}" y1="${b}" x2="${c}" y2="${d}"/>`;
+      const nd = (x, y, r, t, fs) =>
+        `<circle class="n" cx="${x}" cy="${y}" r="${r}"/>` +
+        (t ? `<text class="tx" x="${x}" y="${y + 1}" style="font-size:${fs || 13}px">${t}</text>` : '');
+      const bx = (x, y, w, h, t) =>
+        `<rect class="bx" x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="9"/>` +
+        `<text class="tx" x="${x}" y="${y + 1}" style="font-size:12px">${t}</text>`;
+
+      function zig(x, y0, y1, k) {
+        const n = Math.round((y1 - y0) / 14);
+        const p = [[x, y0]];
+        for (let i = 1; i <= n; i++) {
+          p.push([x + (i % 2 ? 9 : -9) + (k && i >= k ? 16 : 0), y0 + i * 14]);
+        }
+        return p;
+      }
+
+      const d = (p) => 'M' + p.map((q) => q.join(' ')).join('L');
+      const t1 = zig(192, 330, 424, 0);
+      const t2 = zig(312, 292, 424, 4);
+      const ct = t2[4];
+      const cb = t2[3];
+
+      const PARTS = [
+        [
+          'choline',
+          'h',
+          `${ln(X, 62, 212, 44)}${ln(X, 62, 288, 44)}${ln(X, 62, X, 26)}${ln(X, 79, X, 128)}${nd(X, 62, 17, 'N⁺')}${nd(212, 44, 11, 'CH₃', 8)}${nd(288, 44, 11, 'CH₃', 8)}${nd(X, 26, 11, 'CH₃', 8)}${nd(X, 98, 5)}${nd(X, 114, 5)}`
+        ],
+        [
+          'phosphate',
+          'h',
+          `${ln(X - 22, 150, X - 16, 150)}${ln(X + 22, 146, X + 34, 146)}${ln(X + 22, 154, X + 34, 154)}${ln(X, 172, X, 182)}${nd(X, 150, 22, 'P', 18)}${nd(X - 40, 150, 12, 'O⁻', 10)}${nd(X + 44, 150, 12, 'O', 10)}${nd(X, 184, 9, 'O', 10)}`
+        ],
+        [
+          'glycerol',
+          'g',
+          `${ln(X, 193, X, 214)}${ln(X, 214, X, 290)}${nd(X, 214, 10, 'C', 10)}${nd(X, 252, 10, 'C', 10)}${nd(X, 290, 10, 'C', 10)}<text class="tx" x="${X + 26}" y="214" style="font-size:10px;opacity:.8">C3</text><text class="tx" x="${X - 26}" y="252" style="font-size:10px;opacity:.8">C2</text><text class="tx" x="${X - 26}" y="290" style="font-size:10px;opacity:.8">C1</text>`
+        ],
+        [
+          'ester',
+          'e',
+          `${ln(X, 290, 220, 308)}${bx(192, 316, 56, 28, 'O=C–O')}`
+        ],
+        [
+          'ester',
+          'e',
+          `${ln(X, 252, 284, 270)}${bx(312, 278, 56, 28, 'O=C–O')}`
+        ],
+        [
+          'tail1',
+          't',
+          `<g class="sway"><path class="ln" d="${d(t1)}"/></g>${nd(t1[t1.length - 1][0], 432, 0)}<text class="tx" x="${t1[t1.length - 1][0]}" y="440" style="font-size:10px">CH₃</text>`
+        ],
+        [
+          'tail2',
+          't',
+          `<g class="sway b"><path class="ln" d="${d(t2)}"/><path class="ln" style="stroke-width:2;stroke:var(--p)" transform="translate(5,-1)" d="${d([cb, ct])}"/><text class="tx" x="${ct[0] + 34}" y="${ct[1] - 8}" style="font-size:11px;fill:var(--p)">cis C=C</text></g><text class="tx" x="${t2[t2.length - 1][0]}" y="440" style="font-size:10px">CH₃</text>`
+        ]
+      ];
+
+      let s = `<rect x="0" y="0" width="560" height="205" rx="20" fill="#2f7bff" opacity=".09"/>`;
+      s += `<rect x="0" y="205" width="560" height="255" rx="20" fill="#ffb547" opacity=".04"/>`;
+      s += `<line x1="0" y1="205" x2="560" y2="205" stroke="#ffffff33" stroke-dasharray="4 6"/>`;
+      s += `<text class="bs" x="16" y="26">💧 WATER</text><text class="bs" x="16" y="446">LIPID INTERIOR</text>`;
+      s += `<g class="drift"><path class="brk" stroke="#2ee6c5" d="M432 24v172M424 24h8M424 196h8"/><text class="bl" x="444" y="100" fill="#2ee6c5">HYDRO-</text><text class="bl" x="444" y="116" fill="#2ee6c5">PHILIC</text><text class="bs" x="444" y="134">polar head</text>`;
+      s += `<path class="brk" stroke="#ffb547" d="M432 300v132M424 300h8M424 432h8"/><text class="bl" x="444" y="354" fill="#ffb547">HYDRO-</text><text class="bl" x="444" y="370" fill="#ffb547">PHOBIC</text><text class="bs" x="444" y="388">non-polar tails</text></g>`;
+      s += '<g class="mol">';
+
+      PARTS.forEach(([id, c, body], i) => {
+        s += `<g class="part ${c}" data-id="${id}" tabindex="0" role="button" aria-label="${id}" style="--i:${Math.min(i, 5)}">${body}</g>`;
+      });
+
+      svg.innerHTML = s + '</g>';
+
+      document.querySelectorAll('.part').forEach((g) => {
+        try {
+          const b = g.getBBox();
+          const h = document.createElementNS(NS, 'rect');
+          h.setAttribute('class', 'halo');
+          h.setAttribute('x', b.x - 7);
+          h.setAttribute('y', b.y - 7);
+          h.setAttribute('width', b.width + 14);
+          h.setAttribute('height', b.height + 14);
+          h.setAttribute('rx', 14);
+          g.prepend(h);
+        } catch (err) {}
+      });
+
+      const INFO = {
+        all: {
+          c: 'h',
+          pill: 'Amphipathic molecule',
+          t: 'Phospholipid',
+          f: 'Glycerol + 2 fatty acids + phosphate head',
+          p: 'One molecule with two personalities: a water-loving head and two water-avoiding tails. That split is why phospholipids build cell membranes.',
+          l: [
+            'Hydrophilic head faces water',
+            'Hydrophobic tails hide from water',
+            'Self-assembles into the bilayer'
+          ]
+        },
+        choline: {
+          c: 'h',
+          pill: 'Hydrophilic · head group',
+          t: 'Choline head group',
+          f: '–CH₂CH₂–N⁺(CH₃)₃',
+          p: 'A positively charged nitrogen with three methyl groups. It is one of several possible head groups, and it is polar, so it dissolves happily in water.',
+          l: [
+            'Positive charge attracts water molecules',
+            'Other head groups (serine, ethanolamine) give other phospholipids',
+            'Sits on the outer surface of the membrane'
+          ]
+        },
+        phosphate: {
+          c: 'h',
+          pill: 'Hydrophilic · linker',
+          t: 'Phosphate group',
+          f: '–O–PO₄⁻–O–',
+          p: 'The negatively charged phosphate joins the head to glycerol. It is the reason these molecules are called phospho-lipids.',
+          l: [
+            'Carries a negative charge, so it is strongly polar',
+            'Forms hydrogen bonds with water',
+            'Links choline to glycerol carbon 3'
+          ]
+        },
+        glycerol: {
+          c: 'g',
+          pill: 'Backbone',
+          t: 'Glycerol',
+          f: '3-carbon alcohol (C1, C2, C3)',
+          p: 'The small three-carbon backbone that holds everything together. Each carbon has a place for one partner.',
+          l: [
+            'C3 binds the phosphate head',
+            'C1 and C2 bind the two fatty acid tails',
+            'Connects the polar head to the non-polar tails'
+          ]
+        },
+        ester: {
+          c: 'e',
+          pill: 'Covalent bond',
+          t: 'Ester bonds',
+          f: 'Glycerol –OH + HOOC–fatty acid → ester + H₂O',
+          p: 'Strong covalent links between glycerol and each fatty acid. They form by condensation, which releases a molecule of water.',
+          l: [
+            'One ester bond per fatty acid tail',
+            'Formed by a condensation (dehydration) reaction',
+            'Hold the tails firmly onto the backbone'
+          ]
+        },
+        tail1: {
+          c: 't',
+          pill: 'Hydrophobic · tail',
+          t: 'Saturated fatty acid tail',
+          f: 'Straight chain · 12–24 carbons · no C=C',
+          p: 'A long hydrocarbon chain with no double bonds. It is non-polar, so it avoids water and tucks into the membrane interior.',
+          l: [
+            'Straight chains pack tightly together',
+            'Only C–H and C–C bonds, so no hydrogen bonds with water',
+            'Gives the membrane its stable core'
+          ]
+        },
+        tail2: {
+          c: 't',
+          pill: 'Hydrophobic · tail',
+          t: 'Unsaturated fatty acid tail',
+          f: 'cis C=C double bond · ~30° kink',
+          p: 'A rigid cis double bond bends the chain. The kink stops the tails from packing tightly, which keeps the membrane fluid and flexible.',
+          l: [
+            'The kink prevents crystal-like packing',
+            'Supports membrane fluidity and flexibility',
+            'Same idea that keeps olive oil liquid at room temperature'
+          ]
+        }
+      };
+
+      const ORDER = ['choline', 'phosphate', 'glycerol', 'ester', 'tail1', 'tail2'];
+      let cur = -1;
+
+      function show(id) {
+        const o = INFO[id];
+        if (!o) return;
+        cur = ORDER.indexOf(id);
+        document.querySelectorAll('.part').forEach((p) =>
+          p.classList.toggle('on', p.dataset.id === id)
+        );
+        info.className = 'pl-card pl-info ' + o.c;
+        info.innerHTML =
+          `<span class="pill">${o.pill}</span>` +
+          `<h3>${o.t}</h3>` +
+          `<div class="fm">${o.f}</div>` +
+          `<p>${o.p}</p>` +
+          `<ul>${o.l.map((x) => `<li>${x}</li>`).join('')}</ul>` +
+          `<div class="pl-ctl">` +
+          `<button class="btn" id="pl-next">${cur < 0 || cur === ORDER.length - 1 ? 'Start tour' : 'Next part →'}</button>` +
+          `<button class="btn ghost" id="pl-replay">↻ Replay</button>` +
+          `<span>${cur < 0 ? 'Overview' : cur + 1 + ' / ' + ORDER.length}</span>` +
+          `</div>`;
+        info.classList.remove('swap');
+        void info.offsetWidth;
+        info.classList.add('swap');
+        if (hint) hint.style.opacity = '0';
+
+        document.getElementById('pl-next').onclick = () =>
+          show(ORDER[(cur + 1) % ORDER.length]);
+        document.getElementById('pl-replay').onclick = () => {
+          svg.classList.remove('go');
+          void svg.getBoundingClientRect();
+          svg.classList.add('go');
+          show('all');
+        };
+      }
+
+      svg.addEventListener('click', (e) => {
+        const p = e.target.closest('.part');
+        if (p) show(p.dataset.id);
+      });
+
+      svg.addEventListener('keydown', (e) => {
+        if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('part')) {
+          e.preventDefault();
+          show(e.target.dataset.id);
+        }
+      });
+
+      show('all');
+      svg.classList.add('go');
+    })();
+
+    /* Ambient particle background */
+    (function () {
+      const c = document.getElementById('bg');
+      if (!c) return;
+      const x = c.getContext('2d');
+      let W, H;
+      const P = [];
+
+      function rs() {
+        W = c.width = innerWidth;
+        H = c.height = innerHeight;
+      }
+      rs();
+      addEventListener('resize', rs);
+
+      for (let i = 0; i < 40; i++) {
+        P.push({
+          x: Math.random() * 2000,
+          y: Math.random() * 1200,
+          r: 3 + Math.random() * 9,
+          vx: (Math.random() - 0.5) * 0.3,
+          vy: (Math.random() - 0.5) * 0.3,
+          h: [168, 38, 336][i % 3]
+        });
+      }
+
+      (function f() {
+        x.clearRect(0, 0, W, H);
+        P.forEach((p) => {
+          p.x = (p.x + p.vx + W) % W;
+          p.y = (p.y + p.vy + H) % H;
+          const g = x.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 3);
+          g.addColorStop(0, `hsla(${p.h},90%,65%,.5)`);
+          g.addColorStop(1, 'transparent');
+          x.fillStyle = g;
+          x.beginPath();
+          x.arc(p.x, p.y, p.r * 3, 0, Math.PI * 2);
+          x.fill();
+        });
+        x.strokeStyle = '#ffffff10';
+        P.forEach((a, i) =>
+          P.slice(i + 1).forEach((b) => {
+            const dist = Math.hypot(a.x - b.x, a.y - b.y);
+            if (dist < 130) {
+              x.beginPath();
+              x.moveTo(a.x, a.y);
+              x.lineTo(b.x, b.y);
+              x.stroke();
+            }
+          })
+        );
+        requestAnimationFrame(f);
+      })();
+    })();
+  </script>
+</body>
+</html>
